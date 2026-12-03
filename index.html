@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>НТО АБП · Трекер подготовки к предметному туру</title>
+  <meta name="description" content="План подготовки на 3 месяца, чек-лист, банк задач по информатике (Python) и прикладной математике, шпаргалки и синхронизация прогресса с сокомандником.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#plan" id="brandLink">
+        <span class="brand-mark">НТО</span>
+        <span>
+          <span class="brand-title">Предметный тур · АБП</span>
+          <span class="brand-sub">Python и прикладная математика</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" role="tablist" aria-label="Разделы подготовки">
+        <button class="nav-tab" role="tab" id="tab-plan" data-tab="plan" aria-selected="true">План и чек-лист</button>
+        <button class="nav-tab" role="tab" id="tab-tasks" data-tab="tasks" aria-selected="false">Задачи (18)</button>
+        <button class="nav-tab" role="tab" id="tab-cheatsheet" data-tab="cheatsheet" aria-selected="false">Шпаргалка</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-sm timer-pill tabular" id="openTimerBtn" type="button" title="Таймер тренировки">⏱ <span id="headerTimerText">45:00</span></button>
+        <button class="btn btn-sm" id="openSyncBtn" type="button">Сокомандник</button>
+        <button class="btn btn-sm" id="themeToggleBtn" type="button" aria-label="Переключить тему">Тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main-content">
+    <div class="wrap">
+      <section class="hero-dash" aria-label="Сводка прогресса">
+        <div class="dash-top">
+          <div>
+            <span class="dash-kicker">Декабрь — Март · 12 недель</span>
+            <h1 class="dash-title">План подготовки к индивидуальному туру</h1>
+            <p class="dash-sub">Ритм 45–60 минут 4 раза в неделю: 24 ключевые темы, 18 задач трёх уровней сложности и шпаргалка алгоритмов.</p>
+          </div>
+          <div class="profile-chip">
+            <label for="profileNameInput">Профиль:</label>
+            <input id="profileNameInput" class="profile-input" type="text" maxlength="24" placeholder="Твоё имя">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Общий прогресс</span>
+              <span class="kpi-value tabular" id="kpiTotalPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill is-ok" id="kpiTotalBar" style="width:0%"></div></div>
+            <div class="kpi-meta tabular" id="kpiTotalMeta">0 из 42 пунктов (темы + задачи)</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Информатика · Python</span>
+              <span class="kpi-value tabular" id="kpiInfPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="kpiInfBar" style="width:0%"></div></div>
+            <div class="kpi-meta tabular" id="kpiInfMeta">0/12 тем · 0/9 задач</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Прикладная математика</span>
+              <span class="kpi-value tabular" id="kpiMathPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill is-math" id="kpiMathBar" style="width:0%"></div></div>
+            <div class="kpi-meta tabular" id="kpiMathMeta">0/12 тем · 0/9 задач</div>
+          </div>
+        </div>
+
+        <div class="peer-banner" id="peerBanner" hidden>
+          <div class="peer-stats" id="peerStats"></div>
+          <button class="btn btn-sm" id="clearPeerBtn" type="button">Убрать сравнение</button>
+        </div>
+      </section>
+
+      <!-- TAB: PLAN -->
+      <section id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="section-bar">
+          <div class="filter-group" role="group" aria-label="Фильтр предметов плана">
+            <button class="chip-btn is-active" type="button" data-plan-subj="all">Все предметы</button>
+            <button class="chip-btn" type="button" data-plan-subj="inf">Информатика (Python)</button>
+            <button class="chip-btn" type="button" data-plan-subj="math">Математика</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="hideDoneToggle">
+            Скрыть выполненные
+          </label>
+        </div>
+        <div id="planContainer" class="stage-list"></div>
+      </section>
+
+      <!-- TAB: TASKS -->
+      <section id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+        <div class="section-bar">
+          <div class="filter-group">
+            <select id="taskStageSelect" class="select-input" aria-label="Этап">
+              <option value="all">Все этапы</option>
+              <option value="1">Этап 1 (Декабрь)</option>
+              <option value="2">Этап 2 (Январь)</option>
+              <option value="3">Этап 3 (Февраль–Март)</option>
+            </select>
+            <select id="taskSubjSelect" class="select-input" aria-label="Предмет">
+              <option value="all">Все предметы</option>
+              <option value="inf">Информатика</option>
+              <option value="math">Математика</option>
+            </select>
+            <select id="taskDiffSelect" class="select-input" aria-label="Сложность">
+              <option value="all">Любая сложность</option>
+              <option value="Базовый">Базовый</option>
+              <option value="Средний">Средний</option>
+              <option value="Финал НТО">Финал НТО</option>
+            </select>
+            <select id="taskStatusSelect" class="select-input" aria-label="Статус">
+              <option value="all">Все статусы</option>
+              <option value="todo">К решению</option>
+              <option value="solved">Решённые</option>
+            </select>
+          </div>
+          <input id="taskSearchInput" class="search-input" type="search" placeholder="Поиск по теме или условию...">
+        </div>
+        <div id="tasksContainer" class="tasks-grid"></div>
+      </section>
+
+      <!-- TAB: CHEATSHEET -->
+      <section id="panel-cheatsheet" role="tabpanel" aria-labelledby="tab-cheatsheet" hidden>
+        <div class="section-bar">
+          <div class="filter-group" role="group" aria-label="Раздел шпаргалки">
+            <button class="chip-btn is-active" type="button" data-cheat-subj="all">Всё (18)</button>
+            <button class="chip-btn" type="button" data-cheat-subj="inf">Шаблоны Python (10)</button>
+            <button class="chip-btn" type="button" data-cheat-subj="math">Формулы математики (8)</button>
+          </div>
+          <input id="cheatSearchInput" class="search-input" type="search" placeholder="Найти алгоритм или формулу...">
+        </div>
+        <div id="cheatContainer" class="cheat-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      Прогресс и заметки сохраняются автоматически в браузере (localStorage). Для обмена с сокомандником используйте кнопку «Сокомандник» в шапке.
+    </div>
+  </footer>
+
+  <!-- MODAL: SYNC / TEAMMATE -->
+  <div class="modal-backdrop" id="syncModal" hidden role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="syncModalTitle">Синхронизация и сокомандник</h2>
+        <button class="btn btn-sm" id="closeSyncBtn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <strong>1. Поделиться своим прогрессом</strong>
+        <p class="dash-sub" style="margin-top:4px">Отправь сокоманднику ссылку или короткий код — он сможет загрузить твой прогресс для сравнения на своём экране.</p>
+        <textarea id="exportCodeBox" class="code-textarea" readonly aria-label="Код твоего прогресса"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="copyCodeBtn" type="button">Скопировать код</button>
+          <button class="btn btn-sm" id="copyShareLinkBtn" type="button">Скопировать ссылку для друга</button>
+          <button class="btn btn-sm" id="downloadJsonBtn" type="button">Скачать JSON</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <strong>2. Загрузить код сокомандника (или восстановить свой)</strong>
+        <p class="dash-sub" style="margin-top:4px">Вставь код прогресса или содержимое JSON-файла ниже:</p>
+        <textarea id="importCodeBox" class="code-textarea" placeholder="Вставьте код или JSON..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="comparePeerBtn" type="button">Сравнить с сокомандником</button>
+          <button class="btn btn-sm" id="overwriteMineBtn" type="button">Заменить мой прогресс</button>
+        </div>
+        <div id="syncStatusMsg" class="status-msg" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TIMER -->
+  <div class="modal-backdrop" id="timerModal" hidden role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="timerModalTitle">Таймер подготовки</h2>
+        <button class="btn btn-sm" id="closeTimerBtn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="btn-row" style="justify-content:center; margin-bottom:6px">
+        <button class="btn btn-sm timer-preset" type="button" data-mins="45">45 мин (урок)</button>
+        <button class="btn btn-sm timer-preset" type="button" data-mins="90">90 мин (математика)</button>
+        <button class="btn btn-sm timer-preset" type="button" data-mins="180">180 мин (полный тур)</button>
+      </div>
+      <div class="timer-display tabular" id="modalTimerText">45:00</div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" id="timerStartPauseBtn" type="button">Старт</button>
+        <button class="btn" id="timerResetBtn" type="button">Сброс</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LESSON READER -->
+  <div class="modal-backdrop" id="lessonModal" hidden role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+    <div class="modal-card lesson-modal-card">
+      <div class="lesson-head">
+        <div>
+          <div class="check-meta" id="lessonHeaderMeta"></div>
+          <h2 class="modal-title" id="lessonModalTitle">Тема</h2>
+        </div>
+        <button class="btn btn-sm" id="closeLessonBtn" type="button" aria-label="Закрыть конспект">✕</button>
+      </div>
+      <div class="lesson-body" id="lessonModalBody"></div>
+      <div class="lesson-foot">
+        <button class="btn btn-sm" id="lessonPrevBtn" type="button">← Предыдущая</button>
+        <button class="btn btn-sm btn-primary" id="lessonToggleDoneBtn" type="button">Отметить пройденной</button>
+        <button class="btn btn-sm" id="lessonNextBtn" type="button">Следующая →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data-plan.js"></script>
+  <script src="data-lessons-1.js"></script>
+  <script src="data-lessons-2.js"></script>
+  <script src="data-lessons-3.js"></script>
+  <script src="data-tasks.js"></script>
+  <script src="data-cheatsheet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
